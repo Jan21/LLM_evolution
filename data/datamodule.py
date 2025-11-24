@@ -3,7 +3,7 @@ from torch.utils.data import DataLoader
 from typing import Optional
 import os
 import networkx as nx
-from .dataset import PathDataset, collate_fn, SpreadPathDataset, QuasimetricEmbeddingsDataset
+from .dataset import QuasimetricEmbeddingsDataset
 
 
 dataset_type_to_dataset = {
