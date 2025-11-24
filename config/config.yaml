@@ -1,49 +1,47 @@
-graph_generation:
-  sphere_mesh:
-    num_horizontal: 20
-    num_vertical: 20
-  output:
-    file_path: "temp/sphere_mesh_graph.pkl"
-    visualize: true
-    print_stats: true
+defaults:
+  - model: contrastive_embeddings
+  - training: default
+  - data: touching_tori
+  - _self_
+  #- override hydra/sweeper: basic
 
 data_generation:
   train:
-    num_paths: 10000
+    num_paths: 50000
     min_length: 3
-    max_length: 15
+    max_length: 36
+    # Perturbed path generation settings
+    use_perturbed: true  # Set to true to use perturbed shortest paths instead of random walks
+    n_segments_min: 2     # Minimum number of segments to split shortest path
+    n_segments_max: 10     # Maximum number of segments to split shortest path  
+    perturbation_min: 0   # Minimum perturbation steps
+    perturbation_max: 0 # Maximum perturbation steps
+    unique_pairs_ratio: 0.8  # Ratio of unique pairs to total training paths (e.g., 0.1 means 10% unique pairs)
   test:
     num_paths: 2000
-  graph_path: ${graph_generation.output.file_path}
-  output_dir: "."
+  output_dir: "temp/"
 
-
-model:
-  d_model: 64
-  num_heads: 4
-  num_layers: 6
-  d_ff: 94
-  max_seq_length: 128
-  dropout: 0.1
-  vocab_size: null  # Will be computed as num_horizontal * num_vertical
-
-training:
-  learning_rate: 1e-4
-  batch_size: 125
-  max_epochs: 120
-  weight_decay: 1e-5
-  warmup_steps: 300
-  gradient_clip_val: 1.0
+curriculum_learning:
+  enabled: false
+  min_accuracy_threshold: 0.5  # Accuracy threshold for shortest paths
+  max_accuracy_threshold: 0.7  # Accuracy threshold for longest paths
+  max_epochs_per_length: 200   # Maximum epochs per length before moving on
+  patience: 40                 # Early stopping patience for each length
+  # Accuracy thresholds for intermediate lengths will be linearly interpolated
 
 data:
   train_file: "train.json"
   test_file: "test.json"
-  max_path_length: 64
+  max_path_length_train: 24
+  max_path_length_val: 33
   num_workers: 4
+  percentage_of_train_samples: 0.5  # Set to a number to limit training samples (null = use all)
+  num_val_samples: 2000    # Set to a number to limit validation samples (null = use all)
+  
 
 logging:
   project_name: "path_prediction"
-  experiment_name: "transformer_baseline"
+  experiment_name: "PathPrediction"
   log_every_n_steps: 50
 
 paths:
@@ -51,25 +49,18 @@ paths:
   model_dir: "./model"
   checkpoint_dir: "./checkpoints"
 
-# Hydra configuration
-defaults:
-  - _self_
-  - override hydra/sweeper: optuna
-
-# Optuna sweeper configuration
-hydra:
-  sweeper:
-    sampler:
-      _target_: optuna.samplers.TPESampler
-      seed: 123
-    direction: minimize
-    study_name: path_prediction_optimization
-    storage: null
-    n_trials: 50
-    n_jobs: 1
-    params:
-      model.d_model: choice(64, 128, 256)
-      model.num_heads: choice(4, 8, 16)
-      model.num_layers: choice(3, 6, 9)
-      model.d_ff: choice(128, 256, 512)
-      training.learning_rate: range(1e-4, 1e-3)
+# # Optuna sweeper configuration
+# hydra:
+#   sweeper:
+#     # sampler:
+#     #   _target_: optuna.samplers.TPESampler
+#     #   seed: 123
+#     #   n_startup_trials: 1000 
+#     params:
+#       training.learning_rate: 1e-3
+#       #training.loss: "prob_weighting"
+#     #direction: minimize
+#     # study_name: path_prediction_optimization
+#     # storage: null
+#     # n_trials: 3
+#     # n_jobs: 1
