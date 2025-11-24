@@ -1,7 +1,7 @@
 defaults:
   - model: contrastive_embeddings
   - training: default
-  - data: touching_tori
+  - data: graph_cascade
   - _self_
   #- override hydra/sweeper: basic
 

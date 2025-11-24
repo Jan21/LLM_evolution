@@ -1,0 +1,5 @@
+# Configuration for cascade graph generation
+num_graphs: 2  # Number of graphs in the cascade
+num_vertices: 20  # Number of vertices in each cycle graph
+conditioned_edge_ratio: 0.2  # Proportion of edges that are conditioned on other graphs
+seed: 42  # Random seed for reproducibility
