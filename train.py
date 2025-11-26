@@ -23,7 +23,11 @@ import pickle
 def main(cfg: DictConfig) -> None:
     # Construct the graph file path based on graph type
     graph_type = cfg.graph_generation.type
-    graph_path = cfg.data_generation.output_dir + f"/graph_{graph_type}.pkl"
+    if graph_type == "cascade":
+        # Cascade product graph is saved as product_graph.pkl
+        graph_path = os.path.join(cfg.data_generation.output_dir, "product_graph.pkl")
+    else:
+        graph_path = os.path.join(cfg.data_generation.output_dir, f"graph_{graph_type}.pkl")
     # Load the graph and count vertices
     with open(graph_path, 'rb') as f:
         graph = pickle.load(f)
@@ -100,6 +104,12 @@ def main(cfg: DictConfig) -> None:
         'enable_progress_bar': True,
         'precision': '16-mixed',
     }
+    
+    # Add device configuration if specified
+    if cfg.training.get('devices') is not None:
+        trainer_kwargs['devices'] = cfg.training.devices
+    if cfg.training.get('accelerator') is not None:
+        trainer_kwargs['accelerator'] = cfg.training.accelerator
 
     # Add max_steps or max_epochs based on config
     if cfg.training.get('max_epochs', -1) > 0:

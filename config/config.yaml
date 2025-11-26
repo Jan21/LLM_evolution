@@ -49,6 +49,9 @@ paths:
   model_dir: "./model"
   checkpoint_dir: "./checkpoints"
 
+graph_generation:
+  type: "cascade"
+
 # # Optuna sweeper configuration
 # hydra:
 #   sweeper:

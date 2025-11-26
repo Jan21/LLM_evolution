@@ -9,6 +9,8 @@ gradient_clip_val: 1.0
 optimizer: "adamw"  # "adamw" or "muon"
 loss: "cross_entropy"  # "cross_entropy" or "prob_weighting"
 save_every_epoch: false  # Set to true to save checkpoints after every epoch in temp folder
+devices: 1  # Use single device to avoid distributed training issues
+accelerator: "gpu"  # Use GPU if available
 
 # Embedding visualization settings
 save_embeddings: true  # Enable saving embeddings during training
